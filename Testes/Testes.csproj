@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Só a conta dos cascos, sem o app web e sem banco -->
+  <ItemGroup>
+    <Compile Include="..\App\Models\Brasilia.cs" />
+    <Compile Include="..\App\Models\Cascos.cs" />
+    <Compile Include="..\App\Models\CascosEmMemoria.cs" />
+    <Compile Include="..\App\Models\CascosModel.cs" />
+    <Compile Include="..\App\Models\ContaCascos.cs" />
+    <Compile Include="..\App\Models\ICascosRepositorio.cs" />
+  </ItemGroup>
+
+  <!-- A mesma DLL que o App compilou, na mesma configuração (Debug ou Release) -->
+  <PropertyGroup>
+    <MongoBsonDll>$(MSBuildThisFileDirectory)..\App\bin\$(Configuration)\net6.0\MongoDB.Bson.dll</MongoBsonDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="MongoDB.Bson">
+      <HintPath>$(MongoBsonDll)</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ConferirMongoBson" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(MongoBsonDll)')" Text="Compile o App em $(Configuration) antes: não achei $(MongoBsonDll)" />
+  </Target>
+
+</Project>

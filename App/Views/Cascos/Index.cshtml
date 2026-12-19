@@ -1,0 +1,106 @@
+@model CascosModel
+@{
+    ViewData["Title"] = "Cascos na Rua";
+}
+
+@section Numero {
+    <p class="total">
+        <strong>@Model.Total</strong>
+        <span>@(Model.Total == 1 ? "casco na rua" : "cascos na rua")</span>
+    </p>
+
+    @{ var avisoNovo = Model.Aviso is { ClienteId: null } ? Model.Aviso : null; }
+
+    <details class="novo" open="@(avisoNovo != null)">
+        <summary class="botao">Novo cliente</summary>
+
+        <form method="post" asp-action="Incluir" asp-antiforgery="@Model.UsaToken" autocomplete="off">
+            <input type="hidden" name="chave" value="@Guid.NewGuid()" />
+            <label>
+                Cliente
+                <input name="nome" value="@avisoNovo?.Nome" list="cadastro" required />
+            </label>
+            <datalist id="cadastro">
+                @foreach (var nome in Model.Cadastro)
+                {
+                    <option value="@nome"></option>
+                }
+            </datalist>
+            <label>
+                Cascos que levou
+                <input name="quantidade" value="@avisoNovo?.Quantidade" type="number" min="1" inputmode="numeric" required />
+            </label>
+            <button type="submit" class="botao">Incluir</button>
+
+            @if (avisoNovo != null)
+            {
+                <p class="aviso" role="alert">@avisoNovo.Texto</p>
+            }
+        </form>
+    </details>
+}
+
+@if (Model.Saldos.Count == 0)
+{
+    <p class="vazio">Nenhum cliente com casco a devolver.</p>
+}
+else
+{
+    <ol class="clientes">
+        @foreach (var saldo in Model.Saldos)
+        {
+            var aviso = Model.Aviso?.ClienteId == saldo.Id ? Model.Aviso : null;
+
+            <li id="cliente-@saldo.Id" class="cliente @(saldo.Atrasado ? "atrasado" : "")">
+                <div>
+                    <h2>@saldo.Cliente</h2>
+                    <p class="quantidade">
+                        <strong>@saldo.Cascos</strong> @(saldo.Cascos == 1 ? "casco" : "cascos")
+                    </p>
+                    <p class="dias">
+                        @(saldo.Dias == 0 ? "desde hoje" : saldo.Dias == 1 ? "há 1 dia" : $"há {saldo.Dias} dias")
+                    </p>
+
+                    <form class="movimento" method="post" asp-action="Movimentar" asp-antiforgery="@Model.UsaToken" autocomplete="off">
+                        @* Botão desligado: assim o Enter no campo não escolhe entre Levou e Devolveu *@
+                        <button type="submit" disabled hidden></button>
+                        <input type="hidden" name="id" value="@saldo.Id" />
+                        <input type="hidden" name="chave" value="@Guid.NewGuid()" />
+                        <input name="quantidade" value="@aviso?.Quantidade" type="number" min="1" inputmode="numeric"
+                               aria-label="Quantidade de cascos de @saldo.Cliente" placeholder="Qtd." required />
+                        <button type="submit" class="botao" name="acao" value="levou">Levou</button>
+                        <button type="submit" class="botao contorno" name="acao" value="devolveu">Devolveu</button>
+                    </form>
+
+                    @if (aviso != null)
+                    {
+                        <p class="aviso" role="alert">@aviso.Texto</p>
+                    }
+                </div>
+
+                <div class="engradados" aria-hidden="true">
+                    @for (var engradado = 0; engradado < saldo.Engradados; engradado++)
+                    {
+                        var garrafas = saldo.Cascos - engradado * SaldoCliente.FurosPorEngradado;
+
+                        <svg class="engradado" viewBox="0 0 188 128">
+                            <rect class="caixa" x="2" y="2" width="184" height="124" rx="10" />
+                            @for (var furo = 0; furo < SaldoCliente.FurosPorEngradado; furo++)
+                            {
+                                var x = 10 + furo % 6 * 28;
+                                var y = 10 + furo / 6 * 28;
+
+                                <rect class="furo" x="@x" y="@y" width="28" height="28" />
+                                if (furo < garrafas)
+                                {
+                                    <circle class="garrafa" cx="@(x + 14)" cy="@(y + 14)" r="11" />
+                                    <circle class="gargalo" cx="@(x + 14)" cy="@(y + 14)" r="5" />
+                                }
+                            }
+                        </svg>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}

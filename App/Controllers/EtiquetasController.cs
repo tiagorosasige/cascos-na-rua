@@ -12,6 +12,8 @@ using VendaERP.Core;
 
 namespace App.Controllers
 {
+    //Tela de exemplo do modelo, fora do app (tem rota própria, por isso o NonController)
+    [NonController]
     public class EtiquetasController : Controller
     {
         private readonly DBAccess _db;

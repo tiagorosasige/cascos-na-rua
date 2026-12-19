@@ -1,0 +1,224 @@
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../fontes/Inter-400.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../fontes/Inter-600.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 800; src: url("../fontes/Inter-800.ttf"); }
+
+/* Âmbar é só das garrafas; vermelho, só de quem passou do prazo */
+:root {
+    --branco: #fff;
+    --verde: #14532d;
+    --ambar: #d98a0b;
+    --ambar-escuro: #9a5b06;
+    --vermelho: #c11f1f;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--branco);
+    color: var(--verde);
+}
+
+/* Topo */
+.topo {
+    padding: 1.25rem;
+    background: var(--verde);
+    color: var(--branco);
+    text-align: center;
+}
+
+.topo h1 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.total strong {
+    display: block;
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Clientes */
+.conteudo {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+.clientes {
+    list-style: none;
+}
+
+.cliente {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--verde);
+}
+
+.cliente:last-child {
+    border-bottom: 0;
+}
+
+.cliente h2 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.quantidade strong {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.atrasado .dias {
+    color: var(--vermelho);
+    font-weight: 800;
+}
+
+/* Campos e botões */
+input,
+.botao {
+    font: inherit;
+    border: 2px solid var(--verde);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+}
+
+input {
+    background: var(--branco);
+    color: var(--verde);
+}
+
+.botao {
+    background: var(--verde);
+    color: var(--branco);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao.contorno {
+    background: var(--branco);
+    color: var(--verde);
+}
+
+input:focus-visible,
+.botao:focus-visible {
+    outline: 3px solid var(--verde);
+    outline-offset: 2px;
+}
+
+.movimento {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+}
+
+.movimento input {
+    width: 4.5rem;
+}
+
+.aviso {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--verde);
+    font-weight: 600;
+    text-align: left;
+}
+
+/* Cliente novo, no topo */
+.novo summary {
+    display: inline-block;
+    margin-top: 0.75rem;
+    list-style: none;
+    border-color: var(--branco);
+}
+
+.novo summary::-webkit-details-marker {
+    display: none;
+}
+
+.novo form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    text-align: left;
+}
+
+.novo label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.novo form .botao {
+    border-color: var(--branco);
+}
+
+.topo .botao:focus-visible,
+.topo input:focus-visible {
+    outline-color: var(--branco);
+}
+
+.novo .aviso {
+    flex-basis: 100%;
+    border-color: var(--branco);
+    text-align: center;
+}
+
+.cliente {
+    scroll-margin-top: 1rem;
+}
+
+/* Engradados */
+.engradados {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.75rem;
+}
+
+.engradado {
+    width: 11rem;
+    max-width: 100%;
+}
+
+.caixa {
+    fill: var(--branco);
+    stroke: var(--verde);
+    stroke-width: 4;
+}
+
+.furo {
+    fill: none;
+    stroke: var(--verde);
+    stroke-width: 1.5;
+}
+
+.garrafa {
+    fill: var(--ambar);
+}
+
+.gargalo {
+    fill: var(--ambar-escuro);
+}
+
+.vazio {
+    text-align: center;
+    padding: 2rem 0;
+}
+
+/* Tela estreita: os engradados descem para baixo do nome */
+@media (max-width: 30rem) {
+    .cliente {
+        grid-template-columns: 1fr;
+    }
+}
