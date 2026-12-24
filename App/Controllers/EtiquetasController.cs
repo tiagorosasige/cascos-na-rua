@@ -36,6 +36,7 @@ namespace App.Controllers
         {
             return View();
         }
+        [HttpPost]
         public IActionResult SaveNewModel(string nome, string papel, string larguraPapel, string alturaPapel, string? larguraEtiqueta, string? alturaEtiqueta, string? espacamentoHorizontal, string? espacamentoVertical, string? margemEsquerda, string? margemSuperior, string? zoomImpressao, int? tamanhoFonte, int? tamanhoPreco, string? alturaBarras)
         {
             DtoEtiquetasPadroes padrao = new DtoEtiquetasPadroes()
@@ -89,6 +90,7 @@ namespace App.Controllers
             }
             return View();
         }
+        [HttpPost]
         public IActionResult UpdateModel(string id, string nome, string papel, string larguraPapel, string alturaPapel, string? larguraEtiqueta, string? alturaEtiqueta, string? espacamentoHorizontal, string? espacamentoVertical, string? margemEsquerda, string? margemSuperior, string? zoomImpressao, int? tamanhoFonte, int? tamanhoPreco, string? alturaBarras)
         {
             if (!string.IsNullOrEmpty(id))

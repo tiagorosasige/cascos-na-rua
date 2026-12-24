@@ -1,6 +1,6 @@
 # Cascos na Rua
 
-App simples para depósito de bebidas, feito sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, .NET 6, em `App/`). É uma tela só, que mostra quantos cascos vazios cada cliente ainda precisa devolver.
+App simples para depósito de bebidas, feito sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, .NET 8, em `App/`). É uma tela só, que mostra quantos cascos vazios cada cliente ainda precisa devolver.
 
 ## Tela
 
@@ -11,9 +11,9 @@ App simples para depósito de bebidas, feito sobre o modelo de telas do Venda ER
 ## Onde mexer
 
 - Trabalhe só na pasta `cascos-na-rua`.
-- Não altere nada em `App/VendaERP.Core/`.
-- Em `App/Program.cs`, não altere as linhas de `DBSettings` e `DBAccess`.
-- Não abra o `appsettings.json`, nem a cópia dele em `bin/`.
+- Não altere nada em `App/VendaERP.Core/` (inclui `Security/`) nem o arquivo `App/GlobalData.cs`.
+- Em `App/Program.cs`, não altere as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`.
+- Não abra o `appsettings.Local.json`.
 
 ## Como trabalhar
 
