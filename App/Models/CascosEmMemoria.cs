@@ -26,12 +26,22 @@ namespace App.Models
             Criar("Pizzaria Bela Massa");
         }
 
-        public List<ClienteErp> Clientes() => _clientes.ToList();
+        public List<ClienteErp> Clientes(string? busca) => _clientes
+            .Where(x => string.IsNullOrWhiteSpace(busca) || x.Nome.Contains(busca.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .OrderBy(x => x.Nome, StringComparer.CurrentCultureIgnoreCase)
+            .Take(Limites.ClientesNaBusca)
+            .ToList();
 
         public List<ContaCascos> EmAberto()
         {
             lock (_trava)
-                return _contas.Values.Where(x => x.Saldo > 0).Select(Copia).ToList();
+                return _contas.Values.Where(x => x.Saldo > 0).Take(Limites.ContasNaLista).Select(Copia).ToList();
+        }
+
+        public int TotalEmAberto()
+        {
+            lock (_trava)
+                return _contas.Values.Where(x => x.Saldo > 0).Sum(x => x.Saldo);
         }
 
         public ContaCascos? Buscar(string clienteId)

@@ -10,6 +10,11 @@ namespace App.Models
         ///</summary>
         public const int MaximoPorCliente = 999;
 
+        ///<summary>
+        ///Tamanho máximo da chave que identifica o envio do formulário
+        ///</summary>
+        public const int ChaveMaxima = 80;
+
         private readonly ICascosRepositorio _repositorio;
 
         public Cascos(ICascosRepositorio repositorio)
@@ -23,12 +28,18 @@ namespace App.Models
                 .ToList();
 
         ///<summary>
-        ///Clientes do cadastro pelo texto que aparece na lista. Nomes repetidos levam o código junto
+        ///Cascos na rua, somando todas as contas em aberto
         ///</summary>
-        public Dictionary<string, ClienteErp> Cadastro()
+        public int Total() => _repositorio.TotalEmAberto();
+
+        ///<summary>
+        ///Clientes do cadastro pelo texto que aparece na lista. Nomes repetidos levam o código junto.
+        ///Com busca, só os que têm o texto no nome; o cadastro nunca vem inteiro
+        ///</summary>
+        public Dictionary<string, ClienteErp> Cadastro(string? busca = null)
         {
             var cadastro = new Dictionary<string, ClienteErp>(StringComparer.CurrentCultureIgnoreCase);
-            foreach (var grupo in _repositorio.Clientes().GroupBy(x => x.Nome, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var grupo in _repositorio.Clientes(busca).GroupBy(x => x.Nome, StringComparer.CurrentCultureIgnoreCase))
                 foreach (var cliente in grupo)
                 {
                     var rotulo = grupo.Count() == 1
@@ -41,7 +52,7 @@ namespace App.Models
 
         ///<returns>O aviso, ou null se deu certo</returns>
         public string? Levou(string clienteId, int cascos, string chave) =>
-            Registrar(clienteId, chave, conta =>
+            Registrar(clienteId, cascos, chave, conta =>
             {
                 if (conta.Saldo == 0)
                     return "Esse cliente já saiu da lista.";
@@ -50,7 +61,7 @@ namespace App.Models
 
         ///<returns>O aviso, ou null se deu certo</returns>
         public string? Devolveu(string clienteId, int cascos, string chave) =>
-            Registrar(clienteId, chave, conta =>
+            Registrar(clienteId, cascos, chave, conta =>
             {
                 if (conta.Saldo == 0)
                     return "Esse cliente já saiu da lista.";
@@ -67,7 +78,7 @@ namespace App.Models
         ///</summary>
         ///<returns>O aviso, ou null se deu certo</returns>
         public string? Incluir(ClienteErp cliente, int cascos, string chave) =>
-            Registrar(cliente.Id, chave, conta =>
+            Registrar(cliente.Id, cascos, chave, conta =>
             {
                 if (conta.Saldo > 0)
                     return $"{cliente.Nome} já está na lista. Use o botão Levou na linha do cliente.";
@@ -93,8 +104,14 @@ namespace App.Models
         }
 
         //Lê, confere e grava. Se outra gravação passou na frente, lê e confere de novo
-        private string? Registrar(string clienteId, string chave, Func<ContaCascos, string?> mudar)
+        private string? Registrar(string clienteId, int cascos, string chave, Func<ContaCascos, string?> mudar)
         {
+            //Zero ou negativo viraria um movimento sem efeito, ou uma saída que diminui o saldo
+            if (cascos < 1 || cascos > MaximoPorCliente)
+                return $"A quantidade vai de 1 a {MaximoPorCliente} cascos.";
+            if (string.IsNullOrWhiteSpace(clienteId) || string.IsNullOrWhiteSpace(chave) || chave.Length > ChaveMaxima)
+                return "Não deu para gravar agora. Atualize a página e tente de novo.";
+
             for (var tentativa = 0; tentativa < 5; tentativa++)
             {
                 var conta = _repositorio.Buscar(clienteId) ?? new ContaCascos { ClienteId = clienteId };

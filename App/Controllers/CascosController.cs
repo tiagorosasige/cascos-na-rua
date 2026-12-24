@@ -1,6 +1,7 @@
 using App.Models;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.RegularExpressions;
 using VendaERP.Core;
 
 namespace App.Controllers
@@ -10,6 +11,14 @@ namespace App.Controllers
     public class CascosController : Controller
     {
         private static readonly Lazy<CascosEmMemoria> _memoria = new(() => new CascosEmMemoria());
+
+        private const int NomeMaximo = 200;
+
+        //Id do cliente: o do cadastro do ERP (24 letras e números) ou o do modo de exemplo ("exemplo-3")
+        private static readonly Regex IdDoCliente = new(@"^[A-Za-z0-9-]{1,40}\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
+
+        //O que a lista acrescenta ao nome repetido. Sai antes de buscar no cadastro
+        private static readonly Regex CodigoNoNome = new(@"\s*\(código [^()]*\)\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
 
         private readonly bool _dadosDeExemplo;
         private readonly IAntiforgery _antifalsificacao;
@@ -25,15 +34,22 @@ namespace App.Controllers
 
         public IActionResult Index() => Tela();
 
+        ///<summary>
+        ///Nomes do cadastro para o campo Cliente, buscados conforme a pessoa digita
+        ///</summary>
+        [HttpGet("clientes")]
+        public IActionResult Clientes(string? busca) =>
+            Json(_cascos.Cadastro(Termo(busca)).Keys.OrderBy(x => x).ToList());
+
         [HttpPost("movimentar")]
         public async Task<IActionResult> Movimentar(string? id, string? quantidade, string? acao, string? chave)
         {
-            if (!await EnvioValido() || string.IsNullOrEmpty(id) || string.IsNullOrEmpty(chave) || (acao != "levou" && acao != "devolveu"))
+            if (!await EnvioValido() || id == null || !IdDoCliente.IsMatch(id) || !Guid.TryParse(chave, out _) || (acao != "levou" && acao != "devolveu"))
                 return BadRequest();
 
             string? aviso;
             if (!Ler(quantidade, out var cascos))
-                aviso = "Digite uma quantidade inteira, a partir de 1.";
+                aviso = AvisoDaQuantidade;
             else if (acao == "levou")
                 aviso = _cascos.Levou(id, cascos, $"{chave}-{acao}");
             else
@@ -45,15 +61,16 @@ namespace App.Controllers
         [HttpPost("incluir")]
         public async Task<IActionResult> Incluir(string? nome, string? quantidade, string? chave)
         {
-            if (!await EnvioValido() || string.IsNullOrEmpty(chave))
+            if (!await EnvioValido() || !Guid.TryParse(chave, out _) || nome?.Length > NomeMaximo)
                 return BadRequest();
 
             var id = "";
             string? aviso;
-            if (!_cascos.Cadastro().TryGetValue(nome?.Trim() ?? "", out var cliente))
+            //Busca no cadastro só os clientes com o nome digitado, e confere o rótulo inteiro
+            if (!_cascos.Cadastro(Termo(nome)).TryGetValue(nome?.Trim() ?? "", out var cliente))
                 aviso = "Escolha um cliente do cadastro do ERP.";
             else if (!Ler(quantidade, out var cascos))
-                aviso = "Digite uma quantidade inteira, a partir de 1.";
+                aviso = AvisoDaQuantidade;
             else
             {
                 id = cliente.Id;
@@ -67,8 +84,18 @@ namespace App.Controllers
         private async Task<bool> EnvioValido() =>
             _dadosDeExemplo || await _antifalsificacao.IsRequestValidAsync(HttpContext);
 
+        private static readonly string AvisoDaQuantidade = $"Digite uma quantidade inteira, de 1 a {Cascos.MaximoPorCliente}.";
+
         private static bool Ler(string? texto, out int quantidade) =>
-            int.TryParse(texto, out quantidade) && quantidade > 0;
+            int.TryParse(texto, out quantidade) && quantidade >= 1 && quantidade <= Cascos.MaximoPorCliente;
+
+        private static string? Termo(string? digitado)
+        {
+            if (string.IsNullOrWhiteSpace(digitado) || digitado.Length > NomeMaximo)
+                return null;
+
+            return CodigoNoNome.Replace(digitado.Trim(), "").Trim();
+        }
 
         //Redireciona (e volta à linha do cliente) para que recarregar a página não repita o lançamento
         private IActionResult Voltar(string id) => RedirectToAction(nameof(Index), null, null, $"cliente-{id}");
@@ -81,7 +108,9 @@ namespace App.Controllers
             if (aviso?.ClienteId != null && !saldos.Any(x => x.Id == aviso.ClienteId))
                 aviso = null;
 
-            return View(nameof(Index), new CascosModel(saldos, _cascos.Cadastro().Keys, !_dadosDeExemplo, aviso));
+            //O campo Cliente começa com os clientes do nome que já foi digitado, ou com os primeiros do cadastro
+            var cadastro = _cascos.Cadastro(Termo(aviso?.Nome)).Keys;
+            return View(nameof(Index), new CascosModel(saldos, _cascos.Total(), cadastro, !_dadosDeExemplo, aviso));
         }
     }
 }

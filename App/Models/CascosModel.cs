@@ -27,7 +27,10 @@ namespace App.Models
         ///</summary>
         public List<SaldoCliente> Saldos { get; }
 
-        public int Total => Saldos.Sum(x => x.Cascos);
+        ///<summary>
+        ///Cascos na rua em todas as contas em aberto, somados pelo banco
+        ///</summary>
+        public int Total { get; }
 
         ///<summary>
         ///Nomes do cadastro, para escolher o cliente novo
@@ -41,8 +44,9 @@ namespace App.Models
 
         public Aviso? Aviso { get; }
 
-        public CascosModel(IEnumerable<SaldoCliente> saldos, IEnumerable<string> cadastro, bool usaToken, Aviso? aviso = null)
+        public CascosModel(IEnumerable<SaldoCliente> saldos, int total, IEnumerable<string> cadastro, bool usaToken, Aviso? aviso = null)
         {
+            Total = total;
             Saldos = saldos.OrderBy(x => x.Desde)
                            .ThenBy(x => x.Cliente)
                            .ToList();

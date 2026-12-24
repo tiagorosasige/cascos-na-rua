@@ -18,7 +18,7 @@
             <input type="hidden" name="chave" value="@Guid.NewGuid()" />
             <label>
                 Cliente
-                <input name="nome" value="@avisoNovo?.Nome" list="cadastro" required />
+                <input id="nome-do-cliente" name="nome" value="@avisoNovo?.Nome" list="cadastro" maxlength="200" data-busca="@Url.Action("Clientes")" required />
             </label>
             <datalist id="cadastro">
                 @foreach (var nome in Model.Cadastro)
@@ -28,7 +28,7 @@
             </datalist>
             <label>
                 Cascos que levou
-                <input name="quantidade" value="@avisoNovo?.Quantidade" type="number" min="1" inputmode="numeric" required />
+                <input name="quantidade" value="@avisoNovo?.Quantidade" type="number" min="1" max="@Cascos.MaximoPorCliente" inputmode="numeric" required />
             </label>
             <button type="submit" class="botao">Incluir</button>
 
@@ -66,7 +66,7 @@ else
                         <button type="submit" disabled hidden></button>
                         <input type="hidden" name="id" value="@saldo.Id" />
                         <input type="hidden" name="chave" value="@Guid.NewGuid()" />
-                        <input name="quantidade" value="@aviso?.Quantidade" type="number" min="1" inputmode="numeric"
+                        <input name="quantidade" value="@aviso?.Quantidade" type="number" min="1" max="@Cascos.MaximoPorCliente" inputmode="numeric"
                                aria-label="Quantidade de cascos de @saldo.Cliente" placeholder="Qtd." required />
                         <button type="submit" class="botao" name="acao" value="levou">Levou</button>
                         <button type="submit" class="botao contorno" name="acao" value="devolveu">Devolveu</button>
@@ -104,3 +104,5 @@ else
         }
     </ol>
 }
+
+<script src="~/js/clientes.js" asp-append-version="true"></script>
